@@ -79,8 +79,12 @@ export default function WatchlistScreen() {
                   tone: 'ok',
                   text:
                     `Checked ${r.checked} token${r.checked === 1 ? '' : 's'}. ` +
-                    (n ? `${n} alert${n === 1 ? '' : 's'} fired: ${r.triggered.map((t) => t.title).join('; ')}` : 'No new alerts.') +
-                    (r.stillOn ? ` ${r.stillOn} rule${r.stillOn === 1 ? '' : 's'} still crossed (already notified).` : ''),
+                    (n
+                      ? `${n} alert${n === 1 ? '' : 's'} fired: ${r.triggered.map((t) => t.title).join('; ')}`
+                      : 'No new alerts.') +
+                    (r.stillOn
+                      ? ` ${r.stillOn} rule${r.stillOn === 1 ? '' : 's'} still crossed (already notified).`
+                      : ''),
                 }
               }}
             />

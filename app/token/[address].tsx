@@ -4,7 +4,7 @@ import * as Linking from 'expo-linking'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
-import { ActionBtn, Attribution, Card, H, Muted, Pill, s, Stat, T } from '@/components/ui'
+import { ActionBtn, Attribution, Card, H, Muted, Pill, s, Stat, Status, T } from '@/components/ui'
 import { explorerTx } from '@/constants/app-config'
 import { theme } from '@/constants/theme'
 import { CgError, getTokenInfo, getTokenOverview, getTopHolders } from '@/lib/cg'
@@ -28,6 +28,8 @@ export default function TokenScreen() {
   const [receipts] = useReceipts()
   const mine = receipts.filter((r) => r.mint === address)
   const { signReceipt, postReceipt, wallet } = useReceiptActions()
+  // Kept here, not in WatchCard: saving re-keys (remounts) the card, which would drop its own status line.
+  const [watchNote, setWatchNote] = useState<Status | null>(null)
 
   const o = overview.data
   if (overview.isLoading) return <ActivityIndicator style={{ marginTop: 40 }} color={theme.accent} />
@@ -149,6 +151,8 @@ export default function TokenScreen() {
           await upsertWatch({ mint: o.address, symbol: o.symbol, name: o.name, imageUrl: o.imageUrl, alert, armed: {} })
         }}
         onRemove={() => removeWatch(o.address)}
+        note={watchNote}
+        setNote={setWatchNote}
       />
 
       <Card>
@@ -223,12 +227,16 @@ function WatchCard({
   priceUsd,
   onSave,
   onRemove,
+  note,
+  setNote,
 }: {
   watched: boolean
   alert?: AlertRule
   priceUsd: number | null
   onSave: (a: AlertRule) => Promise<void>
   onRemove: () => Promise<void>
+  note: Status | null
+  setNote: (s: Status | null) => void
 }) {
   const init = (v: number | null | undefined, dflt = '') => (v != null ? String(v) : dflt)
   const [above, setAbove] = useState(init(alert?.above))
@@ -263,19 +271,27 @@ function WatchCard({
         title={watched ? 'Save alert rules' : 'Watch with these alerts'}
         run={async () => {
           await onSave({ above: n(above), below: n(below), liquidityBelow: n(liq), move24hPct: n(move) })
+          setNote(null)
           const allowed = await ensureNotificationSetup(true)
-          return allowed
-            ? { tone: 'ok', text: 'Saved. Checked in the background about every 15 minutes.' }
-            : { tone: 'info', text: 'Saved. Notifications are off for TailWatch, so alerts show only in the app.' }
+          setNote(
+            allowed
+              ? { tone: 'ok', text: 'Saved. Checked in the background about every 15 minutes.' }
+              : { tone: 'info', text: 'Saved. Notifications are off for TailWatch, so alerts show only in the app.' },
+          )
         }}
       />
+      {note ? (
+        <Text style={{ color: note.tone === 'err' ? theme.down : note.tone === 'ok' ? theme.up : theme.muted }}>
+          {note.text}
+        </Text>
+      ) : null}
       {watched ? (
         <ActionBtn
           title="Stop watching"
           kind="ghost"
           run={async () => {
             await onRemove()
-            return { tone: 'info', text: 'Removed from your watchlist.' }
+            setNote({ tone: 'info', text: 'Removed from your watchlist.' })
           }}
         />
       ) : null}

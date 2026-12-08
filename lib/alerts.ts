@@ -51,9 +51,9 @@ function conditions(
 }
 
 /** Fetch prices for the whole watchlist in one CoinGecko call and notify on newly-crossed thresholds. */
-export async function runAlertCheck(
-  opts: { notify: boolean },
-): Promise<{ checked: number; triggered: Triggered[]; stillOn: number }> {
+export async function runAlertCheck(opts: {
+  notify: boolean
+}): Promise<{ checked: number; triggered: Triggered[]; stillOn: number }> {
   const list = await getWatchlist()
   if (!list.length) return { checked: 0, triggered: [], stillOn: 0 }
   let stillOn = 0

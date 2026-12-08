@@ -15,7 +15,11 @@ export function formatError(error: unknown) {
     return 'No Mobile Wallet Adapter wallet found on this phone. Install one (Seed Vault, Phantom, Solflare) and try again.'
   if (/CancellationException|session.*(closed|cancel)|ERROR_SESSION_CLOSED/i.test(msg))
     return 'The wallet closed before answering. Try again.'
-  if (/UnknownHostException|Unable to resolve host|Network request failed|fetch failed|timed? ?out|AbortError|aborted/i.test(msg))
+  if (
+    /UnknownHostException|Unable to resolve host|Network request failed|fetch failed|timed? ?out|AbortError|aborted/i.test(
+      msg,
+    )
+  )
     return 'No connection. Check the network and try again.'
   if (/429|rate limit/i.test(msg) && !/Rate limited by the public API/.test(msg))
     return 'Too many requests right now. Try again in a minute.'
