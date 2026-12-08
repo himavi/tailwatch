@@ -46,7 +46,7 @@ export const SEED: WatchItem[] = [
     mint: 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3',
     symbol: 'SKR',
     name: 'Seeker',
-    imageUrl: null,
+    imageUrl: 'https://coin-images.coingecko.com/coins/images/70974/small/seeker-logo.jpg?1764922774',
     addedAt: 0,
     alert: { move24hPct: 10 },
   },

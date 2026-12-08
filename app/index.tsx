@@ -16,7 +16,8 @@ export default function WatchlistScreen() {
   const mints = list.map((w) => w.mint)
   const prices = useQuery({
     queryKey: ['prices', mints.join(',')],
-    queryFn: () => getPrices(mints),
+    // Record which path answered (proxy or public fallback) together with the data.
+    queryFn: async () => ({ prices: await getPrices(mints), source: getLastSource() }),
     enabled: mints.length > 0,
     refetchInterval: 60_000,
   })
@@ -56,7 +57,7 @@ export default function WatchlistScreen() {
           </View>
         }
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-        renderItem={({ item }) => <Row item={item} p={prices.data?.[item.mint]} />}
+        renderItem={({ item }) => <Row item={item} p={prices.data?.prices[item.mint]} />}
         ListEmptyComponent={
           <Card>
             <Muted>Nothing watched yet. Scan a token QR code or search by name.</Muted>
@@ -83,9 +84,11 @@ export default function WatchlistScreen() {
             </Muted>
             <Attribution />
             <Muted style={{ textAlign: 'center', fontSize: 11 }}>
-              {getLastSource() === 'public'
-                ? 'Source: public onchain API (proxy offline)'
-                : 'Source: TailWatch proxy → CoinGecko API'}
+              {prices.data?.source === 'public'
+                ? 'Source: CoinGecko public onchain API (proxy offline)'
+                : prices.data
+                  ? 'Source: TailWatch proxy → CoinGecko API'
+                  : ''}
             </Muted>
           </View>
         }
