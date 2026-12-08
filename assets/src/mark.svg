@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- TailWatch mark: a curled long tail that ends in a watch dot -->
+  <path d="M120 360 C 120 220, 230 140, 330 170 C 410 194, 420 290, 350 318 C 300 338, 258 300, 276 262 C 290 234, 330 240, 330 262"
+        fill="none" stroke="#8DC63F" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="120" cy="372" r="34" fill="#E6EDF3"/>
+</svg>

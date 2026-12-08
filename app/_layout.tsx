@@ -1,4 +1,3 @@
-import '@/lib/background'
 import * as Notifications from 'expo-notifications'
 import { router, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
@@ -6,6 +5,7 @@ import { useEffect } from 'react'
 import 'react-native-reanimated'
 import { AppProviders } from '@/components/app-providers'
 import { theme } from '@/constants/theme'
+// Importing this module also defines the background task (must happen at startup).
 import { registerBackgroundAlerts } from '@/lib/background'
 
 Notifications.setNotificationHandler({

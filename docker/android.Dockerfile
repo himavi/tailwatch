@@ -20,9 +20,11 @@ RUN mkdir -p $ANDROID_HOME/cmdline-tools && cd /tmp \
 
 ENV PATH=$PATH:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:/opt/android-sdk/emulator
 
-ARG ANDROID_PLATFORM=36
-ARG BUILD_TOOLS=36.0.0
+# Versions Expo SDK 58 / React Native 0.88 asks for (compileSdk 37, build-tools 37, NDK 27.1).
 RUN yes | sdkmanager --licenses >/dev/null \
-    && sdkmanager "platform-tools" "platforms;android-${ANDROID_PLATFORM}" "build-tools;${BUILD_TOOLS}" >/dev/null
+    && sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1" >/dev/null
+
+# Headless emulator for install/launch and Fake Wallet tests (needs /dev/kvm on the host).
+RUN sdkmanager "emulator" "system-images;android-35;google_apis;x86_64" >/dev/null
 
 WORKDIR /work

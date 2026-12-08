@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Image } from 'expo-image'
 import * as Linking from 'expo-linking'
 import { Stack, useLocalSearchParams } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { ActionBtn, Attribution, Card, H, Muted, Pill, s, Stat, T } from '@/components/ui'
 import { explorerTx } from '@/constants/app-config'
@@ -133,6 +133,7 @@ export default function TokenScreen() {
       ) : null}
 
       <WatchCard
+        key={`${!!watched}-${JSON.stringify(watched?.alert ?? null)}`}
         watched={!!watched}
         alert={watched?.alert}
         priceUsd={o.priceUsd}
@@ -207,16 +208,11 @@ function WatchCard({
   onSave: (a: AlertRule) => Promise<void>
   onRemove: () => Promise<void>
 }) {
-  const [above, setAbove] = useState('')
-  const [below, setBelow] = useState('')
-  const [liq, setLiq] = useState('')
-  const [move, setMove] = useState('')
-  useEffect(() => {
-    setAbove(alert?.above != null ? String(alert.above) : '')
-    setBelow(alert?.below != null ? String(alert.below) : '')
-    setLiq(alert?.liquidityBelow != null ? String(alert.liquidityBelow) : '')
-    setMove(alert?.move24hPct != null ? String(alert.move24hPct) : watched ? '' : '10')
-  }, [alert, watched])
+  const init = (v: number | null | undefined, dflt = '') => (v != null ? String(v) : dflt)
+  const [above, setAbove] = useState(init(alert?.above))
+  const [below, setBelow] = useState(init(alert?.below))
+  const [liq, setLiq] = useState(init(alert?.liquidityBelow))
+  const [move, setMove] = useState(init(alert?.move24hPct, watched ? '' : '10'))
   const n = (v: string) => (v.trim() === '' || !Number.isFinite(Number(v)) ? null : Number(v))
   const field = (label: string, v: string, set: (x: string) => void, ph: string) => (
     <View style={{ flexBasis: '47%', flexGrow: 1, gap: 4 }}>
