@@ -78,3 +78,13 @@ test('checkSponsoredTx rejects unsigned, foreign memos and transfers', () => {
   const notPayer = signedByUser(buildSponsoredMemo(user.publicKey, sponsor.publicKey, 'tailwatch:v1 x', BH), user)
   assert.equal(checkSponsoredTx(notPayer, sponsor.publicKey), 'fee payer is not the sponsor')
 })
+
+test('vercel adapter restores the original path and query', async () => {
+  const { originalUrl } = await import('../api/index.mjs')
+  assert.equal(
+    originalUrl('/api/index?__path=%2Fcg%2Fonchain%2Fsearch%2Fpools&query=bonk&network=solana'),
+    '/cg/onchain/search/pools?query=bonk&network=solana',
+  )
+  assert.equal(originalUrl('/health'), '/health')
+  assert.equal(originalUrl('/api/index?__path=health'), '/health')
+})
