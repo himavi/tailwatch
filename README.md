@@ -22,7 +22,11 @@ Long-tail tokens move while you are away from a desk, and you usually meet them 
 
 ## Screenshots
 
-_Real screenshots from the Android emulator test run go here (see `docs/screenshots/`)._
+Captured on 8 Dec 2026 from a release build of this code on an Android 15 emulator with the Fake Wallet, using a local copy of the proxy and live CoinGecko onchain data.
+
+| Watchlist | Token facts | Alert notification | Signed with MWA |
+|---|---|---|---|
+| ![Watchlist](docs/screenshots/1-watchlist.png) | ![Token facts](docs/screenshots/2-token-facts.png) | ![Alert](docs/screenshots/3-alert-notification.png) | ![Signed receipt](docs/screenshots/4-mwa-signed-receipt.png) |
 
 ## How CoinGecko API is used
 
@@ -94,7 +98,15 @@ Make a throwaway sponsor key with `node scripts/make-sponsor-key.mjs` and fund i
 
 ## Verification
 
-_Filled in from the actual test runs._
+What was run on 8 Dec 2026 (Android 15 x86_64 emulator in Docker, Fake Wallet v2.2.1 from the MWA releases):
+
+- APK: `aapt dump badging` shows `com.himavi.tailwatch`, minSdk 24, targetSdk 36, arm64-v8a + x86_64, and `assets/index.android.bundle` is inside (runs without Metro).
+- Launch → watchlist priced with live data; token page shows price, liquidity, volume, FDV, facts and top pools for SKR.
+- Alert: rule "24h move ≥ 1%" → "Check alerts now" → Android notification "SKR moved +2.61% in 24h"; tapping it opens the token.
+- MWA: Connect (authorize, cluster devnet) → Sign watch receipt (sign_messages) → signature verified on the phone.
+- Sponsored post: the wallet signed with sign_transactions, the proxy co-signed and submitted, and the Wallet screen read the memo back from chain. This run used a local `solana-test-validator` in place of devnet (the public devnet faucet was closed to scripts), with the same proxy code; the release APK posts to devnet.
+- Mainnet reads: "Check for SGT" and "Load mainnet holdings" answered correctly for an empty wallet; the SGT parser was checked against the documented SGT mint `5mXbkqKz883aufhAsx3p5Z1NcvD2ppZbdTTznM6oUKLj`.
+- Not tested here: camera scanning on a real camera (the address parser is unit-tested), a real Seed Vault / Phantom wallet, and a wallet that pays its own devnet fee.
 
 ## Project status and what was built when
 
