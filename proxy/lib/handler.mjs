@@ -250,7 +250,9 @@ export async function handle({ method, url, body, ip = 'unknown', env = process.
       const kp = sponsor(env)
       return reply(200, { ok: true, service: 'tailwatch-proxy', mode: mode(env), sponsor: kp ? kp.publicKey.toBase58() : null })
     }
-    if (method === 'GET' && path === '/.well-known/assetlinks.json') return reply(200, ASSET_LINKS)
+    // The Solana Mobile asset-links verifier wants this exact content type, without a charset.
+    if (method === 'GET' && path === '/.well-known/assetlinks.json')
+      return reply(200, ASSET_LINKS, { 'content-type': 'application/json' })
     if (method === 'GET' && path.startsWith('/cg/')) return await forwardCg(path.slice(3), u.search, env)
     if (method === 'POST' && path === '/sponsor/prepare') return await sponsorPrepare(body, env)
     if (method === 'POST' && path === '/sponsor/submit') return await sponsorSubmit(body, env, ip)

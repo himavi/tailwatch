@@ -14,7 +14,9 @@ export default async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown'
   const out = await handle({ method: req.method, url: originalUrl(req.url), body, ip })
   for (const [k, v] of Object.entries(out.headers)) res.setHeader(k, v)
-  res.status(out.status).send(out.body)
+  // res.end, not res.send: send() would append "; charset=utf-8" to every content type.
+  res.statusCode = out.status
+  res.end(out.body)
 }
 
 // vercel.json rewrites every path to /api/index?__path=<original path>; rebuild the original URL.

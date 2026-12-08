@@ -107,6 +107,7 @@ test('accepts a wallet-signed legacy Transaction re-serialized without the spons
 test('serves Digital Asset Links for the app identity', async () => {
   const r = await handle({ method: 'GET', url: '/.well-known/assetlinks.json', env: {} })
   assert.equal(r.status, 200)
+  assert.equal(r.headers['content-type'], 'application/json')
   const [stmt] = JSON.parse(r.body)
   assert.equal(stmt.target.package_name, 'com.himavi.tailwatch')
   assert.match(stmt.target.sha256_cert_fingerprints[0], /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/)

@@ -37,7 +37,7 @@ CoinGecko onchain data is the core of every screen. All calls go through a small
 | Watchlist, alerts, background check | `/onchain/simple/networks/solana/token_price/{addresses}` with `include_24hr_price_change` and `include_total_reserve_in_usd` | One call prices the whole watchlist; alert rules compare price, 24h change and liquidity |
 | Token page | `/onchain/networks/solana/tokens/{address}?include=top_pools` | Price, liquidity, volume, market cap, FDV, top pools with age, 24h buys and sells |
 | Token page, "What the data says" | `/onchain/networks/solana/tokens/{address}/info` | Mint and freeze authority, holder count and top-10 share, GT Score, honeypot flag |
-| Token page (Analyst key) | `/onchain/networks/solana/tokens/{address}/top_holders` | Top 10 holders, shown only when the proxy has an Analyst key (field names from the API reference; not yet run with a key) |
+| Token page (Analyst key) | `/onchain/networks/solana/tokens/{address}/top_holders` | Top 10 holders, shown only when the proxy has an Analyst key (runs on the deployed proxy) |
 | Find | `/onchain/search/pools?network=solana` | Search by name or symbol |
 | Scan | `/onchain/networks/solana/pools/{address}` | A scanned pool address is turned into its base token |
 | Wallet, "Watch my holdings" | `/onchain/simple/.../token_price` | Prices the connected wallet's mainnet token balances |
@@ -108,7 +108,10 @@ What was run on 8 Dec 2026 (Android 15 x86_64 emulator in Docker, Fake Wallet v2
 - MWA: Connect (authorize, cluster devnet) → Sign watch receipt (sign_messages) → signature verified on the phone.
 - Sponsored post: the wallet signed with sign_transactions, the proxy co-signed and submitted, and the Wallet screen read the memo back from chain. This run used a local `solana-test-validator` in place of devnet (the public devnet faucet was closed to scripts), with the same proxy code; the release APK posts to devnet.
 - Mainnet reads: "Check for SGT" and "Load mainnet holdings" answered correctly for an empty wallet; the SGT parser was checked against the documented SGT mint `5mXbkqKz883aufhAsx3p5Z1NcvD2ppZbdTTznM6oUKLj`.
-- Not tested yet: decoding a real QR code with a phone camera (the parser behind it is unit-tested), an arm64 phone (all runs were x86_64), a real Seed Vault / Phantom wallet, a wallet that pays its own devnet fee, the Vercel deployment of the proxy, and a real devnet transaction (the public devnet faucet does not serve scripts; the sponsor needs devnet SOL from faucet.solana.com).
+- 9 Dec 2026, release APK against the deployed Vercel proxy (mode pro, Analyst key): watchlist prices match the proxy; top holders shown; offline mode shows the last saved prices; a forced landscape rotation keeps the app in portrait; a 720x1280 screen lays out fine; no crashes in logcat.
+- MWA identity: the app's identity uri is the proxy, which serves `/.well-known/assetlinks.json` for `com.himavi.tailwatch`; the Fake Wallet shows "Verification successful". Declining in the wallet shows "Declined in the wallet. Nothing was signed."
+- Post with no devnet SOL anywhere: the app checks the sponsor's devnet balance first and says plainly that posting needs devnet SOL; the wallet is not asked to sign. The proxy refuses the same way at `/sponsor/prepare`.
+- Not tested yet: decoding a real QR code with a camera (the emulator's virtual camera could not be pointed at a QR image; the parser behind it is unit-tested, and the same links work through Find), an arm64 phone (all runs were x86_64), a real Seed Vault / Phantom wallet, a wallet that pays its own devnet fee, and a real devnet transaction (the fee sponsor needs devnet SOL from faucet.solana.com, which needs a GitHub login).
 - Without the proxy, the keyless public fallback allows about 30 calls a minute, so heavy tapping can show "Rate limited… try again in a minute".
 
 ## Project status and what was built when
