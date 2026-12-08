@@ -25,7 +25,9 @@ export default function RootLayout() {
     }
     const last = Notifications.getLastNotificationResponse()
     if (last) open(last.notification.request.content.data?.mint)
-    const sub = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification.request.content.data?.mint))
+    const sub = Notifications.addNotificationResponseReceivedListener((r) =>
+      open(r.notification.request.content.data?.mint),
+    )
     return () => sub.remove()
   }, [])
 

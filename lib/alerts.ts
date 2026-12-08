@@ -27,7 +27,10 @@ interface Triggered {
   body: string
 }
 
-function conditions(item: WatchItem, p: { priceUsd: number | null; change24hPct: number | null; liquidityUsd: number | null }) {
+function conditions(
+  item: WatchItem,
+  p: { priceUsd: number | null; change24hPct: number | null; liquidityUsd: number | null },
+) {
   const a = item.alert || {}
   const c: Record<string, { on: boolean; text: string }> = {}
   if (a.above != null && p.priceUsd != null)
@@ -61,7 +64,11 @@ export async function runAlertCheck(opts: { notify: boolean }): Promise<{ checke
     for (const [k, v] of Object.entries(conds)) {
       armed[k] = v.on
       if (v.on && !item.armed?.[k]) {
-        triggered.push({ item, title: `${item.symbol} ${v.text.split(' (')[0]}`, body: `${item.symbol} ${v.text}. Data: CoinGecko API` })
+        triggered.push({
+          item,
+          title: `${item.symbol} ${v.text.split(' (')[0]}`,
+          body: `${item.symbol} ${v.text}. Data: CoinGecko API`,
+        })
       }
     }
     return { ...item, armed, last: { ...p, at: Date.now() } }

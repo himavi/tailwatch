@@ -98,7 +98,9 @@ export function ActionBtn({
 /** CoinGecko attribution, per https://brand.coingecko.com/resources/attribution-guide */
 export function Attribution({ onchain = true }: { onchain?: boolean }) {
   return (
-    <Pressable onPress={() => Linking.openURL('https://www.coingecko.com/en/api?utm_source=tailwatch&utm_medium=referral')}>
+    <Pressable
+      onPress={() => Linking.openURL('https://www.coingecko.com/en/api?utm_source=tailwatch&utm_medium=referral')}
+    >
       <Text style={s.attr}>
         {onchain ? 'On-chain data powered by ' : 'Price data provided by '}
         <Text style={{ color: theme.accent, textDecorationLine: 'underline' }}>CoinGecko API</Text>

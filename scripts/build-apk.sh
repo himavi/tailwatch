@@ -11,7 +11,8 @@ docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -t "$IMAGE" -f "$R
 docker run --rm \
   -e EXPO_PUBLIC_CG_PROXY_URL="${EXPO_PUBLIC_CG_PROXY_URL:-}" \
   -e EXPO_PUBLIC_DEVNET_RPC="${EXPO_PUBLIC_DEVNET_RPC:-}" \
-  -e CI=1 -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+  -e TAILWATCH_TEST_CLEARTEXT="${TAILWATCH_TEST_CLEARTEXT:-}" \
+  -e APK_NAME="${APK_NAME:-tailwatch-release.apk}" -e CI=1 -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
   -v "$ROOT":/work -v "$CACHE/gradle":/root/.gradle -v "$CACHE/npm":/root/.npm \
   -w /work "$IMAGE" bash -lc '
     set -euo pipefail
@@ -19,7 +20,6 @@ docker run --rm \
     npm ci --no-audit --no-fund
     npx expo prebuild -p android --clean --no-install
     cd android
-    echo "reactNativeArchitectures=arm64-v8a,x86_64" >> gradle.properties
-    ./gradlew --no-daemon -q assembleRelease
-    cp app/build/outputs/apk/release/app-release.apk /work/dist-apk/tailwatch-release.apk
+    ./gradlew --no-daemon -q assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+    cp app/build/outputs/apk/release/app-release.apk /work/dist-apk/${APK_NAME:-tailwatch-release.apk}
     ls -la /work/dist-apk'

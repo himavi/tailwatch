@@ -3,7 +3,7 @@ import fs from 'node:fs'
 const mark = fs.readFileSync('mark.svg', 'utf8')
 const inner = mark.replace(/<svg[^>]*>/, '').replace('</svg>', '')
 const wrap = (size, bg, scale, color) => {
-  const s = (512 * scale)
+  const s = 512 * scale
   const off = (512 - s) / 2
   let body = inner
   if (color) body = body.replaceAll('#8DC63F', color).replaceAll('#E6EDF3', color)

@@ -34,15 +34,26 @@ export function buildFacts(o: TokenOverview, info: TokenInfo | null, now = Date.
     facts.push({
       id: 'age',
       label: `Oldest top pool: ${ageFrom(oldest, now)}`,
-      detail: days < 7 ? 'Created in the last 7 days.' : `First pool seen ${new Date(oldest).toISOString().slice(0, 10)}.`,
+      detail:
+        days < 7 ? 'Created in the last 7 days.' : `First pool seen ${new Date(oldest).toISOString().slice(0, 10)}.`,
       tone: days < 7 ? 'caution' : 'neutral',
     })
   }
   if (info) {
     if (info.mintAuthority === 'yes') {
-      facts.push({ id: 'mint', label: 'Mint authority: enabled', detail: 'New supply can still be minted.', tone: 'caution' })
+      facts.push({
+        id: 'mint',
+        label: 'Mint authority: enabled',
+        detail: 'New supply can still be minted.',
+        tone: 'caution',
+      })
     } else if (info.mintAuthority === 'no') {
-      facts.push({ id: 'mint', label: 'Mint authority: renounced', detail: 'Supply cannot be increased.', tone: 'good' })
+      facts.push({
+        id: 'mint',
+        label: 'Mint authority: renounced',
+        detail: 'Supply cannot be increased.',
+        tone: 'good',
+      })
     }
     if (info.freezeAuthority === 'yes') {
       facts.push({
@@ -52,7 +63,12 @@ export function buildFacts(o: TokenOverview, info: TokenInfo | null, now = Date.
         tone: 'caution',
       })
     } else if (info.freezeAuthority === 'no') {
-      facts.push({ id: 'freeze', label: 'Freeze authority: renounced', detail: 'Accounts cannot be frozen.', tone: 'good' })
+      facts.push({
+        id: 'freeze',
+        label: 'Freeze authority: renounced',
+        detail: 'Accounts cannot be frozen.',
+        tone: 'good',
+      })
     }
     if (info.top10Pct !== null) {
       facts.push({

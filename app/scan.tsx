@@ -19,7 +19,9 @@ export default function ScanScreen() {
     return (
       <View style={[s.screen, s.pad]}>
         <Card>
-          <T>TailWatch uses the camera only to read token QR codes (a mint address, a Solana Pay link or a DEX link).</T>
+          <T>
+            TailWatch uses the camera only to read token QR codes (a mint address, a Solana Pay link or a DEX link).
+          </T>
           <Btn title="Allow camera" onPress={requestPermission} />
         </Card>
       </View>
@@ -54,7 +56,9 @@ export default function ScanScreen() {
       />
       <View style={[s.pad, { backgroundColor: theme.bg }]}>
         {busy ? <ActivityIndicator color={theme.accent} /> : null}
-        <Muted>{status || 'Point at a QR code with a token mint, a Solana Pay link or a GeckoTerminal / explorer link.'}</Muted>
+        <Muted>
+          {status || 'Point at a QR code with a token mint, a Solana Pay link or a GeckoTerminal / explorer link.'}
+        </Muted>
         <Btn title="Type or paste instead" kind="ghost" onPress={() => router.replace('/add')} />
       </View>
     </View>

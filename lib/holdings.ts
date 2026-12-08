@@ -24,3 +24,37 @@ export async function getMainnetHoldings(owner: string): Promise<Holding[]> {
   }
   return out.sort((a, b) => b.amount - a.amount).slice(0, 30)
 }
+
+// ---- Seeker Genesis Token (SGT) ----
+// SGT is a Token-2022 NFT whose mint is a member of this token group
+// (https://docs.solanamobile.com/solana-mobile-stack/seeker-genesis-token).
+export const SGT_GROUP = 'GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te'
+
+export interface SgtResult {
+  mints: string[]
+  memberNumbers: number[]
+}
+
+/** Returns the SGT mints this wallet holds on mainnet (verified by group membership), or []. */
+export async function findSeekerGenesisTokens(owner: string, rpcUrl = MAINNET_RPC): Promise<SgtResult> {
+  const conn = new Connection(rpcUrl, 'confirmed')
+  const res = await conn.getParsedTokenAccountsByOwner(new PublicKey(owner), { programId: TOKEN_2022 })
+  const candidates = res.value
+    .map((a) => (a.account.data as any)?.parsed?.info)
+    .filter((i) => i && i.tokenAmount?.decimals === 0 && i.tokenAmount?.amount === '1')
+    .map((i) => i.mint as string)
+  const out: SgtResult = { mints: [], memberNumbers: [] }
+  for (let i = 0; i < candidates.length; i += 100) {
+    const chunk = candidates.slice(i, i + 100)
+    const infos = await conn.getMultipleParsedAccounts(chunk.map((m) => new PublicKey(m)))
+    infos.value.forEach((acc, idx) => {
+      const exts: any[] = (acc?.data as any)?.parsed?.info?.extensions || []
+      const member = exts.find((e) => e.extension === 'tokenGroupMember')?.state
+      if (member && member.group === SGT_GROUP && member.mint === chunk[idx]) {
+        out.mints.push(chunk[idx])
+        out.memberNumbers.push(Number(member.memberNumber))
+      }
+    })
+  }
+  return out
+}

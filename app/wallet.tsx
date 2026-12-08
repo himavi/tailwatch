@@ -8,7 +8,7 @@ import { explorerTx } from '@/constants/app-config'
 import { theme } from '@/constants/theme'
 import { DEFAULT_PROXY_URL, getPrices, getProxyUrl, proxyHealth, setProxyUrl } from '@/lib/cg'
 import { formatUsd, short } from '@/lib/format'
-import { getMainnetHoldings } from '@/lib/holdings'
+import { findSeekerGenesisTokens, getMainnetHoldings } from '@/lib/holdings'
 import { fetchOnchainReceipts } from '@/lib/receipts'
 import { upsertWatch, useReceipts } from '@/lib/store'
 import { useReceiptActions } from '@/lib/use-receipt-actions'
@@ -45,7 +45,9 @@ export default function WalletScreen() {
           </>
         ) : (
           <>
-            <Muted>Connect with Mobile Wallet Adapter (Seed Vault, Phantom, Solflare, or the Fake Wallet for testing).</Muted>
+            <Muted>
+              Connect with Mobile Wallet Adapter (Seed Vault, Phantom, Solflare, or the Fake Wallet for testing).
+            </Muted>
             <ActionBtn
               title="Connect wallet"
               run={async () => {
@@ -56,6 +58,25 @@ export default function WalletScreen() {
           </>
         )}
       </Card>
+
+      {account ? (
+        <Card>
+          <T style={{ fontWeight: '700' }}>Seeker Genesis Token</T>
+          <Muted>
+            Checks mainnet for a Seeker Genesis Token in this wallet (verified by its on-chain group membership).
+          </Muted>
+          <ActionBtn
+            title="Check for SGT"
+            kind="ghost"
+            run={async () => {
+              const r = await findSeekerGenesisTokens(account.address.toBase58())
+              return r.mints.length
+                ? { tone: 'ok', text: `Seeker owner: holds SGT #${r.memberNumbers.join(', #')} (${short(r.mints[0])})` }
+                : { tone: 'info', text: 'No Seeker Genesis Token in this wallet.' }
+            }}
+          />
+        </Card>
+      ) : null}
 
       {account ? (
         <Card>
@@ -77,7 +98,10 @@ export default function WalletScreen() {
           />
           {holdings.map((h) => (
             <View key={h.mint} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Pressable style={{ flex: 1 }} onPress={() => router.push({ pathname: '/token/[address]', params: { address: h.mint } })}>
+              <Pressable
+                style={{ flex: 1 }}
+                onPress={() => router.push({ pathname: '/token/[address]', params: { address: h.mint } })}
+              >
                 <T>{short(h.mint, 5)}</T>
                 <Muted>
                   {h.amount.toLocaleString('en-US', { maximumFractionDigits: 4 })} ·{' '}
@@ -87,7 +111,9 @@ export default function WalletScreen() {
               <Btn
                 title="Watch"
                 kind="ghost"
-                onPress={() => upsertWatch({ mint: h.mint, symbol: short(h.mint, 3), name: 'From my wallet', imageUrl: null })}
+                onPress={() =>
+                  upsertWatch({ mint: h.mint, symbol: short(h.mint, 3), name: 'From my wallet', imageUrl: null })
+                }
               />
             </View>
           ))}
@@ -104,7 +130,8 @@ export default function WalletScreen() {
               {r.symbol} at {formatUsd(r.priceUsd)}
             </T>
             <Muted>
-              {new Date(r.checkedAt).toLocaleString()} · signer {short(r.signer)} · {r.verified ? 'signature valid' : 'invalid'}
+              {new Date(r.checkedAt).toLocaleString()} · signer {short(r.signer)} ·{' '}
+              {r.verified ? 'signature valid' : 'invalid'}
             </Muted>
             {r.txSig ? (
               <Pressable onPress={() => Linking.openURL(explorerTx(r.txSig!))}>
@@ -147,8 +174,8 @@ function ProxySettings() {
     <Card>
       <T style={{ fontWeight: '700' }}>Data proxy</T>
       <Muted>
-        TailWatch calls CoinGecko through a small proxy so no API key ships in the app. If the proxy is down it falls back to
-        CoinGecko&apos;s keyless public onchain API.
+        TailWatch calls CoinGecko through a small proxy so no API key ships in the app. If the proxy is down it falls
+        back to CoinGecko&apos;s keyless public onchain API.
       </Muted>
       <TextInput
         style={s.input}

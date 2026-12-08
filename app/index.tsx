@@ -83,7 +83,9 @@ export default function WatchlistScreen() {
             </Muted>
             <Attribution />
             <Muted style={{ textAlign: 'center', fontSize: 11 }}>
-              {getLastSource() === 'public' ? 'Source: public onchain API (proxy offline)' : 'Source: TailWatch proxy → CoinGecko API'}
+              {getLastSource() === 'public'
+                ? 'Source: public onchain API (proxy offline)'
+                : 'Source: TailWatch proxy → CoinGecko API'}
             </Muted>
           </View>
         }
@@ -92,7 +94,13 @@ export default function WatchlistScreen() {
   )
 }
 
-function Row({ item, p }: { item: WatchItem; p?: { priceUsd: number | null; change24hPct: number | null; liquidityUsd: number | null } }) {
+function Row({
+  item,
+  p,
+}: {
+  item: WatchItem
+  p?: { priceUsd: number | null; change24hPct: number | null; liquidityUsd: number | null }
+}) {
   const price = p?.priceUsd ?? item.last?.priceUsd ?? null
   const ch = p?.change24hPct ?? item.last?.change24hPct ?? null
   const liq = p?.liquidityUsd ?? item.last?.liquidityUsd ?? null
@@ -103,7 +111,16 @@ function Row({ item, p }: { item: WatchItem; p?: { priceUsd: number | null; chan
         {item.imageUrl ? (
           <Image source={{ uri: item.imageUrl }} style={{ width: 36, height: 36, borderRadius: 18 }} />
         ) : (
-          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: theme.cardAlt, alignItems: 'center', justifyContent: 'center' }}>
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              backgroundColor: theme.cardAlt,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <Text style={{ color: theme.accent, fontWeight: '700' }}>{item.symbol.slice(0, 2)}</Text>
           </View>
         )}

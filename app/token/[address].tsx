@@ -15,7 +15,11 @@ import { useReceiptActions } from '@/lib/use-receipt-actions'
 
 export default function TokenScreen() {
   const { address } = useLocalSearchParams<{ address: string }>()
-  const overview = useQuery({ queryKey: ['overview', address], queryFn: () => getTokenOverview(address), refetchInterval: 60_000 })
+  const overview = useQuery({
+    queryKey: ['overview', address],
+    queryFn: () => getTokenOverview(address),
+    refetchInterval: 60_000,
+  })
   const info = useQuery({ queryKey: ['info', address], queryFn: () => getTokenInfo(address) })
   const holders = useQuery({ queryKey: ['holders', address], queryFn: () => getTopHolders(address), retry: false })
   const [list] = useWatchlist()
@@ -85,7 +89,8 @@ export default function TokenScreen() {
           </View>
         ))}
         <Muted style={{ fontSize: 11 }}>
-          These labels are TailWatch&apos;s plain-language reading of CoinGecko fields, not CoinGecko&apos;s. Not financial advice.
+          These labels are TailWatch&apos;s plain-language reading of CoinGecko fields, not CoinGecko&apos;s. Not
+          financial advice.
         </Muted>
         <Attribution />
       </Card>
@@ -97,7 +102,9 @@ export default function TokenScreen() {
             <Pressable
               key={p.address}
               onPress={() =>
-                Linking.openURL(`https://www.geckoterminal.com/solana/pools/${p.address}?utm_source=tailwatch&utm_medium=referral`)
+                Linking.openURL(
+                  `https://www.geckoterminal.com/solana/pools/${p.address}?utm_source=tailwatch&utm_medium=referral`,
+                )
               }
               style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 }}
             >
@@ -146,8 +153,8 @@ export default function TokenScreen() {
       <Card>
         <T style={{ fontWeight: '700' }}>Watch receipt (Solana)</T>
         <Muted>
-          Sign what you see right now with your wallet. TailWatch keeps the signed receipt, and can post it to Solana devnet as a
-          memo so it has a public timestamp.
+          Sign what you see right now with your wallet. TailWatch keeps the signed receipt, and can post it to Solana
+          devnet as a memo so it has a public timestamp.
         </Muted>
         <ActionBtn
           title={wallet.account ? 'Sign watch receipt' : 'Connect wallet & sign receipt'}
@@ -170,7 +177,8 @@ export default function TokenScreen() {
         {mine.slice(0, 3).map((r) => (
           <View key={r.id} style={{ borderTopColor: theme.border, borderTopWidth: 1, paddingTop: 8, gap: 4 }}>
             <Muted>
-              {new Date(r.checkedAt).toLocaleString()} · {formatUsd(r.priceUsd)} · {r.verified ? 'signature valid' : 'invalid'}
+              {new Date(r.checkedAt).toLocaleString()} · {formatUsd(r.priceUsd)} ·{' '}
+              {r.verified ? 'signature valid' : 'invalid'}
             </Muted>
             {r.txSig ? (
               <Pressable onPress={() => Linking.openURL(explorerTx(r.txSig!))}>
@@ -184,7 +192,10 @@ export default function TokenScreen() {
                 kind="ghost"
                 run={async () => {
                   const { signature, via } = await postReceipt(r)
-                  return { tone: 'ok', text: `Confirmed on devnet: ${short(signature, 6)} (${via === 'sponsor' ? 'fee sponsored' : 'wallet paid'})` }
+                  return {
+                    tone: 'ok',
+                    text: `Confirmed on devnet: ${short(signature, 6)} (${via === 'sponsor' ? 'fee sponsored' : 'wallet paid'})`,
+                  }
                 }}
               />
             )}
@@ -217,7 +228,14 @@ function WatchCard({
   const field = (label: string, v: string, set: (x: string) => void, ph: string) => (
     <View style={{ flexBasis: '47%', flexGrow: 1, gap: 4 }}>
       <Muted>{label}</Muted>
-      <TextInput style={s.input} keyboardType="decimal-pad" value={v} onChangeText={set} placeholder={ph} placeholderTextColor={theme.muted} />
+      <TextInput
+        style={s.input}
+        keyboardType="decimal-pad"
+        value={v}
+        onChangeText={set}
+        placeholder={ph}
+        placeholderTextColor={theme.muted}
+      />
     </View>
   )
   return (
