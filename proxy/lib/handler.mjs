@@ -42,6 +42,21 @@ const JSON_HEADERS = {
   'access-control-allow-origin': '*',
   'x-tailwatch-proxy': '1',
 }
+// Digital Asset Links for Mobile Wallet Adapter: lets wallets verify that the app calling them with
+// identity uri https://tailwatch-proxy.vercel.app is the TailWatch APK (package + signing cert).
+export const ASSET_LINKS = [
+  {
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: {
+      namespace: 'android_app',
+      package_name: 'com.himavi.tailwatch',
+      sha256_cert_fingerprints: [
+        'FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C',
+      ],
+    },
+  },
+]
+
 const reply = (status, obj, extra = {}) => ({
   status,
   headers: { ...JSON_HEADERS, ...extra },
@@ -94,6 +109,9 @@ export async function forwardCg(pathname, search, env = process.env, fetchImpl =
 }
 
 // ---------------- devnet fee sponsor ----------------
+const SPONSOR_MIN_LAMPORTS = 10_000
+export const SPONSOR_EMPTY_MSG =
+  'Posting needs devnet SOL, and the TailWatch fee sponsor has none right now. Your signed receipt is saved. Add devnet SOL to your wallet (faucet.solana.com) and post again.'
 
 let sponsorKp
 export function sponsor(env = process.env) {
@@ -175,7 +193,16 @@ async function sponsorPrepare(body, env) {
   }
   if (owner.equals(kp.publicKey)) return reply(400, { error: 'bad owner' })
   if (!validMemo(body?.memo)) return reply(400, { error: 'memo is not a TailWatch receipt' })
-  const { blockhash } = await rpc(env).getLatestBlockhash('confirmed')
+  const conn = rpc(env)
+  // Refuse before the wallet is asked to sign anything if the sponsor cannot pay the fee.
+  let funded = true
+  try {
+    funded = (await conn.getBalance(kp.publicKey, 'confirmed')) >= SPONSOR_MIN_LAMPORTS
+  } catch {
+    // Balance lookup failed: let the submit step report the real outcome.
+  }
+  if (!funded) return reply(503, { error: SPONSOR_EMPTY_MSG, code: 'sponsor_empty' })
+  const { blockhash } = await conn.getLatestBlockhash('confirmed')
   const tx = buildSponsoredMemo(kp.publicKey, owner, body.memo, blockhash)
   return reply(200, { tx: Buffer.from(tx.serialize()).toString('base64'), feePayer: kp.publicKey.toBase58() })
 }
@@ -201,6 +228,8 @@ async function sponsorSubmit(body, env, ip) {
     await conn.sendRawTransaction(tx.serialize(), { preflightCommitment: 'confirmed' })
   } catch (e) {
     const msg = String(e?.message || e)
+    if (/may not be used to pay transaction fees|no record of a prior credit|insufficient (funds|lamports)/i.test(msg))
+      return reply(503, { error: SPONSOR_EMPTY_MSG, code: 'sponsor_empty' })
     if (!/already been processed/i.test(msg)) return reply(400, { error: `send failed: ${msg.slice(0, 300)}` })
   }
   try {
@@ -221,6 +250,7 @@ export async function handle({ method, url, body, ip = 'unknown', env = process.
       const kp = sponsor(env)
       return reply(200, { ok: true, service: 'tailwatch-proxy', mode: mode(env), sponsor: kp ? kp.publicKey.toBase58() : null })
     }
+    if (method === 'GET' && path === '/.well-known/assetlinks.json') return reply(200, ASSET_LINKS)
     if (method === 'GET' && path.startsWith('/cg/')) return await forwardCg(path.slice(3), u.search, env)
     if (method === 'POST' && path === '/sponsor/prepare') return await sponsorPrepare(body, env)
     if (method === 'POST' && path === '/sponsor/submit') return await sponsorSubmit(body, env, ip)

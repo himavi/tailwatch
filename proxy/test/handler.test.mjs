@@ -103,3 +103,47 @@ test('accepts a wallet-signed legacy Transaction re-serialized without the spons
   back.sign([sponsor])
   assert.equal(back.signatures.filter((s) => s.some((b) => b !== 0)).length, 2)
 })
+
+test('serves Digital Asset Links for the app identity', async () => {
+  const r = await handle({ method: 'GET', url: '/.well-known/assetlinks.json', env: {} })
+  assert.equal(r.status, 200)
+  const [stmt] = JSON.parse(r.body)
+  assert.equal(stmt.target.package_name, 'com.himavi.tailwatch')
+  assert.match(stmt.target.sha256_cert_fingerprints[0], /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/)
+})
+
+test('an unfunded sponsor refuses at prepare, before the wallet is asked to sign', async () => {
+  const { createServer } = await import('node:http')
+  const { _resetSponsor } = await import('../lib/handler.mjs')
+  const srv = createServer((req, res) => {
+    let raw = ''
+    req.on('data', (c) => (raw += c))
+    req.on('end', () => {
+      const { id, method } = JSON.parse(raw)
+      const result = method === 'getBalance' ? { context: { slot: 1 }, value: 0 } : null
+      res.setHeader('content-type', 'application/json')
+      res.end(JSON.stringify({ jsonrpc: '2.0', id, result }))
+    })
+  })
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r))
+  try {
+    _resetSponsor()
+    const env = {
+      SPONSOR_SECRET_KEY: JSON.stringify(Array.from(Keypair.generate().secretKey)),
+      SPONSOR_RPC: `http://127.0.0.1:${srv.address().port}`,
+    }
+    const r = await handle({
+      method: 'POST',
+      url: '/sponsor/prepare',
+      body: { owner: Keypair.generate().publicKey.toBase58(), memo: `tailwatch:v1 SKR ${MINT} p=1 liq=2 t=3 src=coingecko` },
+      env,
+    })
+    assert.equal(r.status, 503)
+    const j = JSON.parse(r.body)
+    assert.equal(j.code, 'sponsor_empty')
+    assert.match(j.error, /devnet SOL/)
+  } finally {
+    _resetSponsor()
+    srv.close()
+  }
+})
