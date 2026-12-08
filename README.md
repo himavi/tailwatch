@@ -37,7 +37,7 @@ CoinGecko onchain data is the core of every screen. All calls go through a small
 | Watchlist, alerts, background check | `/onchain/simple/networks/solana/token_price/{addresses}` with `include_24hr_price_change` and `include_total_reserve_in_usd` | One call prices the whole watchlist; alert rules compare price, 24h change and liquidity |
 | Token page | `/onchain/networks/solana/tokens/{address}?include=top_pools` | Price, liquidity, volume, market cap, FDV, top pools with age, 24h buys and sells |
 | Token page, "What the data says" | `/onchain/networks/solana/tokens/{address}/info` | Mint and freeze authority, holder count and top-10 share, GT Score, honeypot flag |
-| Token page (Analyst key) | `/onchain/networks/solana/tokens/{address}/top_holders` | Top 10 holders, shown when the proxy has an Analyst key |
+| Token page (Analyst key) | `/onchain/networks/solana/tokens/{address}/top_holders` | Top 10 holders, shown only when the proxy has an Analyst key (field names from the API reference; not yet run with a key) |
 | Find | `/onchain/search/pools?network=solana` | Search by name or symbol |
 | Scan | `/onchain/networks/solana/pools/{address}` | A scanned pool address is turned into its base token |
 | Wallet, "Watch my holdings" | `/onchain/simple/.../token_price` | Prices the connected wallet's mainnet token balances |
@@ -92,7 +92,7 @@ Make a throwaway sponsor key with `node scripts/make-sponsor-key.mjs` and fund i
 
 ## Tests
 
-- `proxy/`: `npm test` (7 tests: mode selection, key stays server-side, allow-list, sponsor transaction checks).
+- `proxy/`: `npm test` (9 tests: mode selection, key stays server-side, allow-list, Vercel path rewrite, sponsor transaction checks including the wallet adapter's legacy transaction format).
 - App logic: `npx tsx --test tests/logic.test.ts` (address extraction from QR payloads, number formatting, facts with no advice wording).
 - End to end: see "Verification" below.
 
@@ -103,10 +103,13 @@ What was run on 8 Dec 2026 (Android 15 x86_64 emulator in Docker, Fake Wallet v2
 - APK: `aapt dump badging` shows `com.himavi.tailwatch`, minSdk 24, targetSdk 36, arm64-v8a + x86_64, and `assets/index.android.bundle` is inside (runs without Metro).
 - Launch → watchlist priced with live data; token page shows price, liquidity, volume, FDV, facts and top pools for SKR.
 - Alert: rule "24h move ≥ 1%" → "Check alerts now" → Android notification "SKR moved +2.61% in 24h"; tapping it opens the token.
+- Background: the WorkManager job is registered; forcing it with `cmd jobscheduler run` while the app was in the background ran the check and posted the notification.
+- Scan and Find: camera permission prompt and camera preview open without errors; search "bonk" lists Solana tokens; a pasted GeckoTerminal pool link resolves to its token (SKR).
 - MWA: Connect (authorize, cluster devnet) → Sign watch receipt (sign_messages) → signature verified on the phone.
 - Sponsored post: the wallet signed with sign_transactions, the proxy co-signed and submitted, and the Wallet screen read the memo back from chain. This run used a local `solana-test-validator` in place of devnet (the public devnet faucet was closed to scripts), with the same proxy code; the release APK posts to devnet.
 - Mainnet reads: "Check for SGT" and "Load mainnet holdings" answered correctly for an empty wallet; the SGT parser was checked against the documented SGT mint `5mXbkqKz883aufhAsx3p5Z1NcvD2ppZbdTTznM6oUKLj`.
-- Not tested here: camera scanning on a real camera (the address parser is unit-tested), a real Seed Vault / Phantom wallet, and a wallet that pays its own devnet fee.
+- Not tested yet: decoding a real QR code with a phone camera (the parser behind it is unit-tested), an arm64 phone (all runs were x86_64), a real Seed Vault / Phantom wallet, a wallet that pays its own devnet fee, the Vercel deployment of the proxy, and a real devnet transaction (the public devnet faucet does not serve scripts; the sponsor needs devnet SOL from faucet.solana.com).
+- Without the proxy, the keyless public fallback allows about 30 calls a minute, so heavy tapping can show "Rate limited… try again in a minute".
 
 ## Project status and what was built when
 
