@@ -194,14 +194,22 @@ async function sponsorSubmit(body, env, ip) {
   if (problem) return reply(400, { error: problem })
   tx.sign([kp])
   const conn = rpc(env)
+  // The fee payer's signature is the transaction id; ed25519 signing is deterministic, so a retried
+  // request for the same transaction maps to the same id. That makes submit idempotent.
+  const signature = bs58.encode(tx.signatures[0])
   try {
-    const signature = await conn.sendRawTransaction(tx.serialize(), { preflightCommitment: 'confirmed' })
+    await conn.sendRawTransaction(tx.serialize(), { preflightCommitment: 'confirmed' })
+  } catch (e) {
+    const msg = String(e?.message || e)
+    if (!/already been processed/i.test(msg)) return reply(400, { error: `send failed: ${msg.slice(0, 300)}` })
+  }
+  try {
     const bh = await conn.getLatestBlockhash('confirmed')
     await conn.confirmTransaction({ signature, ...bh }, 'confirmed')
-    return reply(200, { signature })
   } catch (e) {
-    return reply(400, { error: `send failed: ${String(e?.message || e).slice(0, 300)}` })
+    return reply(502, { error: `not confirmed yet: ${String(e?.message || e).slice(0, 200)}`, signature })
   }
+  return reply(200, { signature })
 }
 
 export async function handle({ method, url, body, ip = 'unknown', env = process.env }) {

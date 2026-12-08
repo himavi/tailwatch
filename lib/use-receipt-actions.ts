@@ -70,8 +70,17 @@ export function useReceiptActions() {
     if (balance >= MIN_FEE_LAMPORTS) {
       const { tx, minContextSlot, latestBlockhash } = await buildMemoTx(connection, owner, memo)
       const signature = await wallet.signAndSendTransactions(tx, minContextSlot)
-      await connection.confirmTransaction({ signature, ...latestBlockhash }, 'confirmed')
+      // The wallet already sent it; a failed confirm (for example a socket closed while the wallet
+      // was in front) should not lose the signature.
       await updateReceipt(r.id, { txSig: signature, txVia: 'wallet' })
+      for (let i = 0; i < 2; i++) {
+        try {
+          await connection.confirmTransaction({ signature, ...latestBlockhash }, 'confirmed')
+          break
+        } catch {
+          await new Promise((res) => setTimeout(res, 800))
+        }
+      }
       return { signature, via: 'wallet' }
     }
     const health = await proxyHealth()

@@ -4,6 +4,7 @@
 // falls back to CoinGecko's keyless public onchain API (GeckoTerminal, api.geckoterminal.com/api/v2),
 // which serves the same onchain endpoints at lower rate limits.
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { fetchRetry } from './net'
 
 export const DEFAULT_PROXY_URL = (process.env.EXPO_PUBLIC_CG_PROXY_URL || 'https://tailwatch-proxy.vercel.app').replace(
   /\/+$/,
@@ -40,7 +41,7 @@ async function fetchJson(url: string, timeoutMs = 9000): Promise<{ status: numbe
   const ctrl = new AbortController()
   const t = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
-    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: ctrl.signal })
+    const res = await fetchRetry(url, { headers: { Accept: 'application/json' }, signal: ctrl.signal })
     const text = await res.text()
     let json: any = null
     try {

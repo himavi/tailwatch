@@ -7,6 +7,7 @@ import bs58 from 'bs58'
 import { fromUint8Array, toUint8Array } from '@wallet-ui/react-native-web3js'
 import { getProxyUrl } from './cg'
 import { formatUsd } from './format'
+import { fetchRetry } from './net'
 
 export const MEMO_PREFIX = 'tailwatch:v1'
 export const MIN_FEE_LAMPORTS = 10_000
@@ -72,7 +73,7 @@ export async function buildMemoTx(connection: Connection, payer: PublicKey, memo
 
 export async function sponsorPrepare(owner: string, memo: string): Promise<VersionedTransaction> {
   const base = await getProxyUrl()
-  const res = await fetch(`${base}/sponsor/prepare`, {
+  const res = await fetchRetry(`${base}/sponsor/prepare`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ owner, memo }),
@@ -93,7 +94,7 @@ export function serializePartiallySigned(tx: Transaction | VersionedTransaction)
 
 export async function sponsorSubmit(signed: Transaction | VersionedTransaction): Promise<string> {
   const base = await getProxyUrl()
-  const res = await fetch(`${base}/sponsor/submit`, {
+  const res = await fetchRetry(`${base}/sponsor/submit`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tx: fromUint8Array(serializePartiallySigned(signed)) }),
