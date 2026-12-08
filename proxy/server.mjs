@@ -2,6 +2,7 @@
 import { createServer } from 'node:http'
 import { readFileSync, existsSync } from 'node:fs'
 import { handle } from './lib/handler.mjs'
+import { originalUrl } from './api/index.mjs'
 
 if (existsSync('.env')) {
   for (const line of readFileSync('.env', 'utf8').split('\n')) {
@@ -20,7 +21,7 @@ createServer(async (req, res) => {
   } catch {
     body = null
   }
-  const out = await handle({ method: req.method, url: req.url, body, ip: req.socket.remoteAddress || 'local' })
+  const out = await handle({ method: req.method, url: originalUrl(req.url), body, ip: req.socket.remoteAddress || 'local' })
   res.writeHead(out.status, out.headers)
   res.end(out.body)
 }).listen(port, '0.0.0.0', () => console.log(`tailwatch-proxy on :${port}`))
