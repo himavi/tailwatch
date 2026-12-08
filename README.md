@@ -4,8 +4,20 @@
 
 Built for the Long Tail hackathon (CoinGecko API x Superteam), Seeker Mobile Apps track. Native Android app (Expo / React Native), started from the official Solana Mobile template `expo-web3js-minimal`.
 
-- **APK:** `tailwatch-release.apk` on the [Releases page](../../releases) (Android 7+, arm64 and x86_64)
+- **APK:** [tailwatch-release.apk](https://github.com/himavi/tailwatch/releases/download/v1.0.0/tailwatch-release.apk) ([release v1.0.0](https://github.com/himavi/tailwatch/releases/tag/v1.0.0), Android 7+, arm64 and x86_64, sha256 `bd0ea0e2…db47`)
 - **Demo video:** _link added at submission_
+- **Data proxy (live):** https://tailwatch-proxy.vercel.app/health
+- **A receipt this APK posted to devnet:** [`PjCfeasi…jdibzi`](https://explorer.solana.com/tx/PjCfeasi247qbqxz4jyxPWZjZtcAcEcZvUjZSMwC1m4EboWkoNQFEReYtkgP3GSJxZ9dPqMxCgPc8FDuSjdibzi?cluster=devnet) (SPL Memo signed by the Fake Wallet over MWA, fee paid by the TailWatch sponsor)
+
+## Judge in 60 seconds
+
+1. On an Android phone or emulator, install the [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases/download/v2.2.1/fakewallet-v1-debug.apk) (or any Mobile Wallet Adapter wallet, such as Seed Vault on a Seeker) and the [TailWatch APK](https://github.com/himavi/tailwatch/releases/download/v1.0.0/tailwatch-release.apk). No account, key or SOL needed.
+2. Open TailWatch. **SKR** is already on the watchlist, priced live from CoinGecko. Tap it for the token page: price, liquidity, volume, FDV, "What the data says" (mint and freeze authority, top-10 holder share, GT Score) and the top holders list.
+3. In the **Watching · alerts** card on the SKR page, set "24h move ≥ (%)" to 0.1, tap **Save alert rules**, go back and tap **Check alerts now** (allow notifications when Android asks). An Android notification arrives; tapping it opens the token. The same check runs in the background about every 15 minutes.
+4. On the token page, scroll to **Watch receipt (Solana)**: **Connect wallet** (MWA authorize), **Sign watch receipt** (MWA sign_messages, checked on the phone), then **Post to Solana devnet**. The wallet signs a memo transaction, the TailWatch fee sponsor pays the devnet fee, and the receipt turns into an "On devnet: … (fee sponsored)" link to the Solana Explorer.
+5. **Find** searches any Solana token by name; **Scan QR** reads a mint, a Solana Pay link or a GeckoTerminal link. **Wallet** → **Check for SGT** looks for a Seeker Genesis Token.
+
+Every data screen carries "On-chain data powered by CoinGecko API". The CoinGecko key lives only on the proxy, never in the APK.
 
 > TailWatch shows facts, not advice. It never tells you to buy or sell. Labels such as "Mint authority: enabled" are TailWatch's plain-language reading of CoinGecko fields, and the app says so on screen.
 
@@ -98,7 +110,7 @@ Make a throwaway sponsor key with `node scripts/make-sponsor-key.mjs` and fund i
 
 ## Verification
 
-What was run on 8 Dec 2026 (Android 15 x86_64 emulator in Docker, Fake Wallet v2.2.1 from the MWA releases):
+What was run on 8 and 9 Dec 2026 (Android 15 x86_64 emulator in Docker, `fakewallet-v1-debug.apk` from MWA release v2.2.1):
 
 - APK: `aapt dump badging` shows `com.himavi.tailwatch`, minSdk 24, targetSdk 36, arm64-v8a + x86_64, and `assets/index.android.bundle` is inside (runs without Metro).
 - Launch → watchlist priced with live data; token page shows price, liquidity, volume, FDV, facts and top pools for SKR.
@@ -106,17 +118,17 @@ What was run on 8 Dec 2026 (Android 15 x86_64 emulator in Docker, Fake Wallet v2
 - Background: the WorkManager job is registered; forcing it with `cmd jobscheduler run` while the app was in the background ran the check and posted the notification.
 - Scan and Find: camera permission prompt and camera preview open without errors; search "bonk" lists Solana tokens; a pasted GeckoTerminal pool link resolves to its token (SKR).
 - MWA: Connect (authorize, cluster devnet) → Sign watch receipt (sign_messages) → signature verified on the phone.
-- Sponsored post: the wallet signed with sign_transactions, the proxy co-signed and submitted, and the Wallet screen read the memo back from chain. This run used a local `solana-test-validator` in place of devnet (the public devnet faucet was closed to scripts), with the same proxy code; the release APK posts to devnet.
+- Sponsored post on real devnet, 9 Dec 2026: the release APK (sha256 `bd0ea0e2…db47`) on the emulator, Fake Wallet signing over MWA `sign_transactions`, the deployed proxy co-signing as fee payer. Transaction [`PjCfeasi…jdibzi`](https://explorer.solana.com/tx/PjCfeasi247qbqxz4jyxPWZjZtcAcEcZvUjZSMwC1m4EboWkoNQFEReYtkgP3GSJxZ9dPqMxCgPc8FDuSjdibzi?cluster=devnet) is finalized with the memo `tailwatch:v1 PENGUIN 8Jx8…pump p=0.0002513… liq=112262 t=… src=coingecko`, and the token page swapped the button for its explorer link. The same path also passed `proxy/scripts/e2e-sponsor.mjs` against the deployed proxy (prepare, sign, submit, read back): [`5zwP3bB1…ZiGeh`](https://explorer.solana.com/tx/5zwP3bB1hWMKnGXxjeL115vZWx7Hs8CVd9KwE9WmP5wpzc56eA6G8HbFHgc3suvxDT7eDAbJN9KYWExJAT9ZiGeh?cluster=devnet).
 - Mainnet reads: "Check for SGT" and "Load mainnet holdings" answered correctly for an empty wallet; the SGT parser was checked against the documented SGT mint `5mXbkqKz883aufhAsx3p5Z1NcvD2ppZbdTTznM6oUKLj`.
 - 9 Dec 2026, release APK against the deployed Vercel proxy (mode pro, Analyst key): watchlist prices match the proxy; top holders shown; offline mode shows the last saved prices; a forced landscape rotation keeps the app in portrait; a 720x1280 screen lays out fine; no crashes in logcat.
 - MWA identity: the app's identity uri is the proxy, which serves `/.well-known/assetlinks.json` for `com.himavi.tailwatch`; the Fake Wallet shows "Verification successful". Declining in the wallet shows "Declined in the wallet. Nothing was signed."
-- Post with no devnet SOL anywhere: the app checks the sponsor's devnet balance first and says plainly that posting needs devnet SOL; the wallet is not asked to sign. The proxy refuses the same way at `/sponsor/prepare`.
-- Not tested yet: decoding a real QR code with a camera (the emulator's virtual camera could not be pointed at a QR image; the parser behind it is unit-tested, and the same links work through Find), an arm64 phone (all runs were x86_64), a real Seed Vault / Phantom wallet, a wallet that pays its own devnet fee, and a real devnet transaction (the fee sponsor needs devnet SOL from faucet.solana.com, which needs a GitHub login).
+- If the sponsor ever runs dry (each receipt costs it 10,000 lamports of devnet SOL), the app checks its balance first and says plainly that posting needs devnet SOL; the wallet is not asked to sign. The proxy refuses the same way at `/sponsor/prepare`.
+- Not tested yet: decoding a real QR code with a camera (the emulator's virtual camera could not be pointed at a QR image; the parser behind it is unit-tested, and the same links work through Find), an arm64 phone (all runs were x86_64), a real Seed Vault / Phantom wallet, and a wallet that pays its own devnet fee.
 - Without the proxy, the keyless public fallback allows about 30 calls a minute, so heavy tapping can show "Rate limited… try again in a minute".
 
 ## Project status and what was built when
 
-New project, built from 8 Dec 2026 during the hackathon. The first commit is the untouched `npx solana-mobile@latest create --template expo-web3js-minimal` scaffold; everything after it is TailWatch.
+New project, built during the hackathon. The first commit (7 Dec 2026, 23:59 UTC; 8 Dec in India) is the untouched `npx solana-mobile@latest create --template expo-web3js-minimal` scaffold; everything after it is TailWatch.
 
 ## License
 
