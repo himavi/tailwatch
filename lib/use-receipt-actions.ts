@@ -1,4 +1,4 @@
-import { PublicKey } from '@solana/web3.js'
+import { Connection, PublicKey } from '@solana/web3.js'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { proxyHealth } from './cg'
 import {
@@ -14,6 +14,21 @@ import {
   verifyReceipt,
 } from './receipts'
 import { addReceipt, Receipt, updateReceipt } from './store'
+
+export const NO_DEVNET_SOL =
+  'Posting needs devnet SOL, in this wallet or in the TailWatch fee sponsor, and neither has any right now. Your signed receipt is saved. Get devnet SOL at faucet.solana.com, then post again.'
+
+/** Whether the proxy's devnet fee sponsor can pay a fee: off, empty, funded, or unknown (lookup failed). */
+export async function getSponsorState(connection: Connection): Promise<'off' | 'empty' | 'funded' | 'unknown'> {
+  const health = await proxyHealth()
+  if (!health.ok || !health.sponsor) return 'off'
+  try {
+    const lamports = await connection.getBalance(new PublicKey(health.sponsor))
+    return lamports >= MIN_FEE_LAMPORTS ? 'funded' : 'empty'
+  } catch {
+    return 'unknown'
+  }
+}
 
 export function useReceiptActions() {
   const wallet = useMobileWallet()
@@ -83,11 +98,9 @@ export function useReceiptActions() {
       }
       return { signature, via: 'wallet' }
     }
-    const health = await proxyHealth()
-    if (!health.ok || !health.sponsor) {
-      throw new Error(
-        'This wallet has no devnet SOL and the fee sponsor is offline. Get devnet SOL at faucet.solana.com, then try again. Your signed receipt is saved.',
-      )
+    const sponsorState = await getSponsorState(connection)
+    if (sponsorState !== 'funded' && sponsorState !== 'unknown') {
+      throw new Error(NO_DEVNET_SOL)
     }
     const tx = await sponsorPrepare(owner.toBase58(), memo)
     const signed = await wallet.signTransactions(tx)

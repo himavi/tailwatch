@@ -20,6 +20,7 @@ test('formats long-tail prices', () => {
   assert.equal(formatUsd(0.0000123456), '$0.00001235')
   assert.equal(formatUsd(469570.7), '$469.6k')
   assert.equal(formatUsd(null), '—')
+  assert.equal(formatUsd(5263.59), '$5.26k')
 })
 test('ageFrom', () => assert.equal(ageFrom('2026-12-01T00:00:00Z', Date.parse('2026-12-08T00:00:00Z')), '7 days'))
 
@@ -77,4 +78,11 @@ test('facts flag mint authority, thin liquidity and holder concentration, with n
     .join(' ')
     .toLowerCase()
   for (const w of ['buy now', 'sell now', 'should', 'recommend', 'safe to']) assert.ok(!text.includes(w), w)
+})
+
+test('wallet and network errors read as plain sentences', async () => {
+  const { formatError } = await import('../utils/format-error')
+  assert.equal(formatError(new Error('-3/sign request declined')), 'Declined in the wallet. Nothing was signed.')
+  assert.match(formatError(new Error('fetch failed: java.net.UnknownHostException: Unable to resolve host "x"')), /^No connection/)
+  assert.equal(formatError(new Error('Not found on CoinGecko')), 'Not found on CoinGecko')
 })

@@ -11,7 +11,7 @@ import { formatUsd, short } from '@/lib/format'
 import { findSeekerGenesisTokens, getMainnetHoldings } from '@/lib/holdings'
 import { fetchOnchainReceipts } from '@/lib/receipts'
 import { upsertWatch, useReceipts } from '@/lib/store'
-import { useReceiptActions } from '@/lib/use-receipt-actions'
+import { getSponsorState, useReceiptActions } from '@/lib/use-receipt-actions'
 
 export default function WalletScreen() {
   const { wallet } = useReceiptActions()
@@ -23,6 +23,11 @@ export default function WalletScreen() {
     queryKey: ['devnet-balance', account?.publicKey.toBase58()],
     queryFn: () => connection.getBalance(account!.publicKey),
     enabled: !!account,
+  })
+  const sponsorState = useQuery({
+    queryKey: ['sponsor-state'],
+    queryFn: () => getSponsorState(connection),
+    enabled: !!account && balance.data === 0,
   })
   const onchain = useQuery({
     queryKey: ['onchain-receipts', account?.publicKey.toBase58()],
@@ -39,7 +44,13 @@ export default function WalletScreen() {
             <T style={{ fontFamily: 'monospace' }}>{short(account.publicKey.toBase58(), 8)}</T>
             <Muted>
               Devnet balance: {balance.data == null ? '…' : `${(balance.data / 1e9).toFixed(4)} SOL`}
-              {balance.data === 0 ? ' · receipts can still be posted with the fee sponsor' : ''}
+              {balance.data === 0
+                ? sponsorState.data === 'funded'
+                  ? ' · receipts can still be posted: the TailWatch fee sponsor pays'
+                  : sponsorState.data === 'empty' || sponsorState.data === 'off'
+                    ? ' · posting a receipt needs devnet SOL (faucet.solana.com); the fee sponsor has none right now'
+                    : ''
+                : ''}
             </Muted>
             <Btn title="Disconnect" kind="ghost" onPress={() => wallet.disconnect()} />
           </>

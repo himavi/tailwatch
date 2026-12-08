@@ -10,6 +10,7 @@ import { ensureNotificationSetup, runAlertCheck } from '@/lib/alerts'
 import { getLastSource, getPrices } from '@/lib/cg'
 import { formatPct, formatUsd } from '@/lib/format'
 import { useWatchlist, WatchItem } from '@/lib/store'
+import { formatError } from '@/utils/format-error'
 
 export default function WatchlistScreen() {
   const [list] = useWatchlist()
@@ -23,7 +24,8 @@ export default function WatchlistScreen() {
   })
 
   useEffect(() => {
-    ensureNotificationSetup(true).catch(() => {})
+    // Create the channel only; permission is asked when the user sets or checks an alert.
+    ensureNotificationSetup(false).catch(() => {})
   }, [])
 
   return (
@@ -52,7 +54,7 @@ export default function WatchlistScreen() {
             <Muted>
               Watching {list.length} token{list.length === 1 ? '' : 's'}
               {prices.isFetching ? ' · updating…' : ''}
-              {prices.error ? ` · ${String((prices.error as Error).message)}` : ''}
+              {prices.error ? ` · ${formatError(prices.error)} Showing the last saved prices.` : ''}
             </Muted>
           </View>
         }
@@ -69,13 +71,16 @@ export default function WatchlistScreen() {
               title="Check alerts now"
               kind="ghost"
               run={async () => {
+                await ensureNotificationSetup(true)
                 const r = await runAlertCheck({ notify: true })
                 prices.refetch()
+                const n = r.triggered.length
                 return {
                   tone: 'ok',
-                  text: `Checked ${r.checked} tokens. ${r.triggered.length} alert${r.triggered.length === 1 ? '' : 's'} fired.${
-                    r.triggered.length ? ' ' + r.triggered.map((t) => t.title).join('; ') : ''
-                  }`,
+                  text:
+                    `Checked ${r.checked} token${r.checked === 1 ? '' : 's'}. ` +
+                    (n ? `${n} alert${n === 1 ? '' : 's'} fired: ${r.triggered.map((t) => t.title).join('; ')}` : 'No new alerts.') +
+                    (r.stillOn ? ` ${r.stillOn} rule${r.stillOn === 1 ? '' : 's'} still crossed (already notified).` : ''),
                 }
               }}
             />

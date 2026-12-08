@@ -8,10 +8,13 @@ import { searchSolana, SearchHit } from '@/lib/cg'
 import { formatUsd } from '@/lib/format'
 import { extractAddresses } from '@/lib/parse-address'
 import { resolveToMint } from '@/lib/resolve'
+import { formatError } from '@/utils/format-error'
 
 export default function AddScreen() {
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<SearchHit[]>([])
+  // Result line for the keyboard's search key (the buttons show their own).
+  const [note, setNote] = useState<string | null>(null)
 
   async function go(text: string) {
     const query = text.trim()
@@ -43,8 +46,14 @@ export default function AddScreen() {
               onChangeText={setQ}
               autoCapitalize="none"
               autoCorrect={false}
-              onSubmitEditing={() => go(q)}
+              onSubmitEditing={() => {
+                setNote('Searching CoinGecko…')
+                go(q)
+                  .then((r) => setNote(r ? r.text : null))
+                  .catch((e) => setNote(formatError(e)))
+              }}
             />
+            {note ? <Muted>{note}</Muted> : null}
             <ActionBtn title="Search" run={() => go(q)} />
             <ActionBtn
               title="Paste from clipboard"

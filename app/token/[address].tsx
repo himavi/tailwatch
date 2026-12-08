@@ -11,6 +11,7 @@ import { CgError, getTokenInfo, getTokenOverview, getTopHolders } from '@/lib/cg
 import { buildFacts } from '@/lib/facts'
 import { ageFrom, formatPct, formatUsd, short } from '@/lib/format'
 import { AlertRule, removeWatch, upsertWatch, useReceipts, useWatchlist } from '@/lib/store'
+import { ensureNotificationSetup } from '@/lib/alerts'
 import { useReceiptActions } from '@/lib/use-receipt-actions'
 
 export default function TokenScreen() {
@@ -243,7 +244,7 @@ function WatchCard({
         keyboardType="decimal-pad"
         value={v}
         onChangeText={set}
-        placeholder={ph}
+        placeholder={ph ? `e.g. ${ph}` : ''}
         placeholderTextColor={theme.muted}
       />
     </View>
@@ -262,7 +263,10 @@ function WatchCard({
         title={watched ? 'Save alert rules' : 'Watch with these alerts'}
         run={async () => {
           await onSave({ above: n(above), below: n(below), liquidityBelow: n(liq), move24hPct: n(move) })
-          return { tone: 'ok', text: 'Saved. Checked in the background about every 15 minutes.' }
+          const allowed = await ensureNotificationSetup(true)
+          return allowed
+            ? { tone: 'ok', text: 'Saved. Checked in the background about every 15 minutes.' }
+            : { tone: 'info', text: 'Saved. Notifications are off for TailWatch, so alerts show only in the app.' }
         }}
       />
       {watched ? (

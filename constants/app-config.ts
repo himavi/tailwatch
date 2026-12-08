@@ -3,7 +3,9 @@ import { SolanaCluster } from '@wallet-ui/react-native-web3js'
 
 export class AppConfig {
   static name = 'TailWatch'
-  static uri = 'https://github.com/himavi/tailwatch'
+  // MWA identity. The proxy serves /.well-known/assetlinks.json for com.himavi.tailwatch, so wallets
+  // can verify that requests with this identity come from this app (Digital Asset Links).
+  static uri = 'https://tailwatch-proxy.vercel.app'
   static networks: SolanaCluster[] = [
     {
       id: 'solana:devnet',

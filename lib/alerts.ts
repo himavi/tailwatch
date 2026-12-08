@@ -51,9 +51,12 @@ function conditions(
 }
 
 /** Fetch prices for the whole watchlist in one CoinGecko call and notify on newly-crossed thresholds. */
-export async function runAlertCheck(opts: { notify: boolean }): Promise<{ checked: number; triggered: Triggered[] }> {
+export async function runAlertCheck(
+  opts: { notify: boolean },
+): Promise<{ checked: number; triggered: Triggered[]; stillOn: number }> {
   const list = await getWatchlist()
-  if (!list.length) return { checked: 0, triggered: [] }
+  if (!list.length) return { checked: 0, triggered: [], stillOn: 0 }
+  let stillOn = 0
   const prices = await getPrices(list.map((w) => w.mint))
   const triggered: Triggered[] = []
   const next = list.map((item) => {
@@ -63,6 +66,7 @@ export async function runAlertCheck(opts: { notify: boolean }): Promise<{ checke
     const armed: Record<string, boolean> = {}
     for (const [k, v] of Object.entries(conds)) {
       armed[k] = v.on
+      if (v.on && item.armed?.[k]) stillOn++
       if (v.on && !item.armed?.[k]) {
         triggered.push({
           item,
@@ -82,7 +86,7 @@ export async function runAlertCheck(opts: { notify: boolean }): Promise<{ checke
       })
     }
   }
-  return { checked: list.length, triggered }
+  return { checked: list.length, triggered, stillOn }
 }
 
 /** Re-arm every rule so the next check can fire again (used by the demo "Test alert" path). */
