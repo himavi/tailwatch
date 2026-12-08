@@ -5,7 +5,9 @@ const { withGradleProperties } = require('expo/config-plugins')
 
 module.exports = function withNoMinify(config) {
   return withGradleProperties(config, (cfg) => {
-    const props = cfg.modResults.filter((p) => !(p.type === 'property' && p.key === 'android.enableMinifyInReleaseBuilds'))
+    const props = cfg.modResults.filter(
+      (p) => !(p.type === 'property' && p.key === 'android.enableMinifyInReleaseBuilds'),
+    )
     props.push({ type: 'property', key: 'android.enableMinifyInReleaseBuilds', value: 'false' })
     cfg.modResults = props
     return cfg

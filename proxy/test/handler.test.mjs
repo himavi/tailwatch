@@ -88,3 +88,18 @@ test('vercel adapter restores the original path and query', async () => {
   assert.equal(originalUrl('/health'), '/health')
   assert.equal(originalUrl('/api/index?__path=health'), '/health')
 })
+
+test('accepts a wallet-signed legacy Transaction re-serialized without the sponsor signature (MWA web3js path)', async () => {
+  const { Transaction } = await import('@solana/web3.js')
+  const sponsor = Keypair.generate()
+  const user = Keypair.generate()
+  const unsigned = buildSponsoredMemo(sponsor.publicKey, user.publicKey, `tailwatch:v1 SKR ${MINT} p=1 liq=2 t=3 src=coingecko`, BH)
+  // What the wallet adapter hands back: a legacy Transaction carrying the user's signature.
+  const legacy = Transaction.from(unsigned.serialize())
+  legacy.partialSign(user)
+  const wire = legacy.serialize({ requireAllSignatures: false, verifySignatures: false })
+  const back = VersionedTransaction.deserialize(wire)
+  assert.equal(checkSponsoredTx(back, sponsor.publicKey), null)
+  back.sign([sponsor])
+  assert.equal(back.signatures.filter((s) => s.some((b) => b !== 0)).length, 2)
+})

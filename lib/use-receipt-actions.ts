@@ -19,10 +19,11 @@ export function useReceiptActions() {
   const wallet = useMobileWallet()
   const { connection } = wallet
 
+  // Connect and sign are separate taps: starting a second MWA session right after authorize
+  // can be cancelled by the wallet while its first screen is still closing.
   async function ensureAccount(): Promise<PublicKey> {
     if (wallet.account) return wallet.account.publicKey
-    const acc = await wallet.connect()
-    return acc.publicKey
+    throw new Error('Connect a wallet first.')
   }
 
   /** Step 1: sign the receipt text with the wallet (MWA sign_messages). Needs no SOL. */

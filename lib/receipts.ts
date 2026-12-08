@@ -2,7 +2,7 @@
 // optionally posted to Solana devnet as an SPL Memo transaction signed through Mobile Wallet Adapter.
 import { ed25519 } from '@noble/curves/ed25519.js'
 import { createMemoInstruction } from '@solana/spl-memo'
-import { Connection, PublicKey, TransactionMessage, VersionedTransaction } from '@solana/web3.js'
+import { Connection, PublicKey, Transaction, TransactionMessage, VersionedTransaction } from '@solana/web3.js'
 import bs58 from 'bs58'
 import { fromUint8Array, toUint8Array } from '@wallet-ui/react-native-web3js'
 import { getProxyUrl } from './cg'
@@ -82,12 +82,21 @@ export async function sponsorPrepare(owner: string, memo: string): Promise<Versi
   return VersionedTransaction.deserialize(toUint8Array(j.tx))
 }
 
-export async function sponsorSubmit(signed: VersionedTransaction): Promise<string> {
+/**
+ * MWA returns a legacy `Transaction` for a legacy message. Its serialize() refuses to run while the
+ * sponsor's signature is still missing, so serialize without that check; the proxy adds it.
+ */
+export function serializePartiallySigned(tx: Transaction | VersionedTransaction): Uint8Array {
+  if (tx instanceof VersionedTransaction) return tx.serialize()
+  return new Uint8Array(tx.serialize({ requireAllSignatures: false, verifySignatures: false }))
+}
+
+export async function sponsorSubmit(signed: Transaction | VersionedTransaction): Promise<string> {
   const base = await getProxyUrl()
   const res = await fetch(`${base}/sponsor/submit`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ tx: fromUint8Array(signed.serialize()) }),
+    body: JSON.stringify({ tx: fromUint8Array(serializePartiallySigned(signed)) }),
   })
   const j = await res.json()
   if (!res.ok) throw new Error(j?.error || `Sponsor submit failed (HTTP ${res.status})`)

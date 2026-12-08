@@ -156,24 +156,34 @@ export default function TokenScreen() {
           Sign what you see right now with your wallet. TailWatch keeps the signed receipt, and can post it to Solana
           devnet as a memo so it has a public timestamp.
         </Muted>
-        <ActionBtn
-          title={wallet.account ? 'Sign watch receipt' : 'Connect wallet & sign receipt'}
-          run={async () => {
-            const r = await signReceipt({
-              mint: o.address,
-              symbol: o.symbol,
-              priceUsd: o.priceUsd,
-              liquidityUsd: o.liquidityUsd,
-              checkedAt: new Date().toISOString(),
-            })
-            return {
-              tone: r.verified ? 'ok' : 'err',
-              text: r.verified
-                ? `Signed by ${short(r.signer)}. Signature checked on the phone (ed25519).`
-                : 'Wallet returned a signature that does not verify.',
-            }
-          }}
-        />
+        {wallet.account ? (
+          <ActionBtn
+            title="Sign watch receipt"
+            run={async () => {
+              const r = await signReceipt({
+                mint: o.address,
+                symbol: o.symbol,
+                priceUsd: o.priceUsd,
+                liquidityUsd: o.liquidityUsd,
+                checkedAt: new Date().toISOString(),
+              })
+              return {
+                tone: r.verified ? 'ok' : 'err',
+                text: r.verified
+                  ? `Signed by ${short(r.signer)}. Signature checked on the phone (ed25519).`
+                  : 'Wallet returned a signature that does not verify.',
+              }
+            }}
+          />
+        ) : (
+          <ActionBtn
+            title="Connect wallet"
+            run={async () => {
+              const a = await wallet.connect()
+              return { tone: 'ok', text: `Connected ${short(a.publicKey.toBase58())}. Now sign the receipt.` }
+            }}
+          />
+        )}
         {mine.slice(0, 3).map((r) => (
           <View key={r.id} style={{ borderTopColor: theme.border, borderTopWidth: 1, paddingTop: 8, gap: 4 }}>
             <Muted>
