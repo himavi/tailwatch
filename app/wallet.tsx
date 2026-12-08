@@ -20,12 +20,12 @@ export default function WalletScreen() {
   const [holdings, setHoldings] = useState<{ mint: string; amount: number; priceUsd: number | null }[]>([])
 
   const balance = useQuery({
-    queryKey: ['devnet-balance', account?.address.toBase58()],
+    queryKey: ['devnet-balance', account?.publicKey.toBase58()],
     queryFn: () => connection.getBalance(account!.publicKey),
     enabled: !!account,
   })
   const onchain = useQuery({
-    queryKey: ['onchain-receipts', account?.address.toBase58()],
+    queryKey: ['onchain-receipts', account?.publicKey.toBase58()],
     queryFn: () => fetchOnchainReceipts(connection, account!.publicKey),
     enabled: !!account,
   })
@@ -36,7 +36,7 @@ export default function WalletScreen() {
         <T style={{ fontWeight: '700' }}>Wallet</T>
         {account ? (
           <>
-            <T style={{ fontFamily: 'monospace' }}>{short(account.address.toBase58(), 8)}</T>
+            <T style={{ fontFamily: 'monospace' }}>{short(account.publicKey.toBase58(), 8)}</T>
             <Muted>
               Devnet balance: {balance.data == null ? '…' : `${(balance.data / 1e9).toFixed(4)} SOL`}
               {balance.data === 0 ? ' · receipts can still be posted with the fee sponsor' : ''}
@@ -69,7 +69,7 @@ export default function WalletScreen() {
             title="Check for SGT"
             kind="ghost"
             run={async () => {
-              const r = await findSeekerGenesisTokens(account.address.toBase58())
+              const r = await findSeekerGenesisTokens(account.publicKey.toBase58())
               return r.mints.length
                 ? { tone: 'ok', text: `Seeker owner: holds SGT #${r.memberNumbers.join(', #')} (${short(r.mints[0])})` }
                 : { tone: 'info', text: 'No Seeker Genesis Token in this wallet.' }
@@ -86,7 +86,7 @@ export default function WalletScreen() {
             title="Load mainnet holdings"
             kind="ghost"
             run={async () => {
-              const h = await getMainnetHoldings(account.address.toBase58())
+              const h = await getMainnetHoldings(account.publicKey.toBase58())
               if (!h.length) {
                 setHoldings([])
                 return { tone: 'info', text: 'No SPL tokens on mainnet for this address.' }
