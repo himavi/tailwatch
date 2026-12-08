@@ -17,7 +17,10 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.RECORD_AUDIO"],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
+      ],
       "predictiveBackGestureEnabled": false,
       "package": "com.himavi.tailwatch"
     },
@@ -64,7 +67,8 @@
           "color": "#8DC63F"
         }
       ],
-      "expo-background-task"
+      "expo-background-task",
+      "./plugins/with-no-minify.js"
     ],
     "experiments": {
       "reactCompiler": true,

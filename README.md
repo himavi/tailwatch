@@ -102,4 +102,4 @@ New project, built from 8 Dec 2026 during the hackathon. The first commit is the
 
 ## License
 
-MIT for TailWatch code. The template's original license is kept in `LICENSE`.
+Apache-2.0, the license of the Solana Mobile template this app started from (`LICENSE`).
