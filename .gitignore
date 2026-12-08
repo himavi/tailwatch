@@ -50,3 +50,4 @@ dist-apk/
 *keypair*.json
 throwaway-*.json
 .vercel
+SUBMIT.md
